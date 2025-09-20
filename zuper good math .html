@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Math Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --muted: #9ca3af;
+      --text: #e5e7eb;
+      --accent: #22c55e;
+      --accent2: #60a5fa;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --ring: #334155;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1f2937 0%, #0b1220 40%, #0f172a 100%), var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      padding: 24px 16px; text-align: center;
+      border-bottom: 1px solid #1f2937;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0));
+    }
+    header h1 { margin: 0 0 6px; font-weight: 800; letter-spacing: 0.3px; }
+    header p { margin: 0; color: var(--muted); }
+
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: #0b1220; color: var(--text); border: 1px solid #1f2937;
+      padding: 10px 12px; border-radius: 10px; cursor: pointer; font-weight: 600;
+      transition: 150ms ease-in-out;
+    }
+    .tab-btn:hover { border-color: var(--ring); transform: translateY(-1px); }
+    .tab-btn.active { background: linear-gradient(180deg, #10203a, #0b1428); border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(96,165,250,0.25) inset; }
+
+    .grid {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .card {
+      grid-column: span 12;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid #1f2937; border-radius: 14px; padding: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    @media (min-width: 820px) {
+      .half { grid-column: span 6; }
+      .third { grid-column: span 4; }
+      .two-third { grid-column: span 8; }
+    }
+
+    h2 { margin: 4px 0 12px; font-size: 18px; letter-spacing: 0.2px; }
+    .muted { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .row { display: grid; gap: 10px; grid-template-columns: repeat(12, 1fr); margin: 10px 0; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%; padding: 10px 12px;
+      background: #0b1220; color: var(--text);
+      border: 1px solid #1f2937; border-radius: 10px;
+      outline: none; transition: 150ms;
+    }
+    input:focus, select:focus { border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(96,165,250,0.25); }
+
+    .btn {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid #1f2937; cursor: pointer;
+      color: var(--text); background: #0b1220; font-weight: 700;
+      transition: 150ms; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn:hover { border-color: var(--ring); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(180deg, #0e2b1d, #0c2419); border-color: #14532d; }
+    .btn.accent { background: linear-gradient(180deg, #0d2343, #0c1e38); border-color: #1d4ed8; }
+    .btn.warn { background: linear-gradient(180deg, #3a2a0a, #2e2208); border-color: #92400e; }
+
+    .result {
+      padding: 12px; background: #0b1220; border: 1px dashed #334155; border-radius: 10px; margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .stat { font-weight: 800; color: var(--accent); }
+    .error { color: #fecaca; }
+
+    .hidden { display: none; }
+    .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-block; padding: 4px 8px; border-radius: 999px;
+      background: #0b1220; border: 1px solid #1f2937; color: var(--muted); font-size: 12px;
+    }
+
+    .kbd {
+      padding: 2px 6px; border-radius: 6px; background: #0b1220; border: 1px solid #1f2937; font-family: monospace; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Math Lab</h1>
+    <p>Fast calculators, helpful solvers, and quick practice—no libraries, just vanilla JS.</p>
+  </header>
+
+  <div class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="calc">Calculator</button>
+      <button class="tab-btn" data-tab="quadratic">Quadratic</button>
+      <button class="tab-btn" data-tab="fractions">Fractions</button>
+      <button class="tab-btn" data-tab="geometry">Geometry</button>
+      <button class="tab-btn" data-tab="practice">Practice</button>
+    </nav>
+
+    <!-- Calculator -->
+    <section id="calc" class="grid view">
+      <div class="card half">
+        <h2>Basic calculator</h2>
+        <div class="row">
+          <div class="col-6">
+            <label for="c-a">First number</label>
+            <input id="c-a" type="number" step="any" placeholder="e.g., 12.5" />
+          </div>
+          <div class="col-6">
+            <label for="c-b">Second number</label>
+            <input id="c-b" type="number" step="any" placeholder="e.g., 3" />
+          </div>
+          <div class="col-12">
+            <label for="c-op">Operation</label>
+            <select id="c-op">
+              <option value="+">Add</option>
+              <option value="-">Subtract</option>
+              <option value="*">Multiply</option>
+              <option value="/">Divide</option>
+              <option value="^">Power</option>
+            </select>
+          </div>
+          <div class="col-12 flex">
+            <button id="c-run" class="btn primary">Compute</button>
+            <span class="pill">Tip: Press <span class="kbd">Enter</span></span>
+          </div>
+          <div class="col-12">
+            <div id="c-out" class="result">Result will appear here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card half">
+        <h2>Quick tools</h2>
+        <div class="row">
+          <div class="col-6">
+            <label for="q-n">n (for n!)</label>
+            <input id="q-n" type="number" step="1" placeholder="e.g., 6" />
+          </div>
+          <div class="col-6 flex" style="align-self:end">
+            <button id="q-fact" class="btn accent">Factorial</button>
+            <button id="q-prime" class="btn">Prime check</button>
+          </div>
+          <div class="col-12">
+            <div id="q-out" class="result">Try factorial or prime check.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quadratic -->
+    <section id="quadratic" class="grid view hidden">
+      <div class="card two-third">
+        <h2>Quadratic solver (ax² + bx + c = 0)</h2>
+        <div class="row">
+          <div class="col-4">
+            <label for="q-a">a</label>
+            <input id="q-a" type="number" step="any" placeholder="e.g., 1" />
+          </div>
+          <div class="col-4">
+            <label for="q-b">b</label>
+            <input id="q-b" type="number" step="any" placeholder="e.g., -3" />
+          </div>
+          <div class="col-4">
+            <label for="q-c">c</label>
+            <input id="q-c" type="number" step="any" placeholder="e.g., 2" />
+          </div>
+          <div class="col-12 flex">
+            <button id="q-solve" class="btn primary">Solve</button>
+            <span class="pill">Handles real and complex roots</span>
+          </div>
+          <div class="col-12">
+            <div id="quad-out" class="result">Enter a, b, c and click Solve.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card third">
+        <h2>Details</h2>
+        <p class="muted">Shows discriminant and both roots. If a = 0, it falls back to linear.</p>
+        <div id="quad-meta" class="result">No computation yet.</div>
+      </div>
+    </section>
+
+    <!-- Fractions -->
+    <section id="fractions" class="grid view hidden">
+      <div class="card half">
+        <h2>Fraction simplifier</h2>
+        <div class="row">
+          <div class="col-6">
+            <label for="f-n">Numerator</label>
+            <input id="f-n" type="number" step="1" placeholder="e.g., 84" />
+          </div>
+          <div class="col-6">
+            <label for="f-d">Denominator</label>
+            <input id="f-d" type="number" step="1" placeholder="e.g., 30" />
+          </div>
+          <div class="col-12 flex">
+            <button id="f-simplify" class="btn primary">Simplify</button>
+            <button id="f-swap" class="btn">Swap</button>
+          </div>
+          <div class="col-12">
+            <div id="f-out" class="result">Simplified fraction will appear here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card half">
+        <h2>Mixed number</h2>
+        <div id="f-mixed" class="result">Works for improper fractions too.</div>
+      </div>
+    </section>
+
+    <!-- Geometry -->
+    <section id="geometry" class="grid view hidden">
+      <div class="card third">
+        <h2>Circle</h2>
+        <div class="row">
+          <div class="col-12">
+            <label for="g-r">Radius</label>
+            <input id="g-r" type="number" step="any" placeholder="e.g., 5" />
+          </div>
+          <div class="col-12 flex">
+            <button id="g-circle" class="btn primary">Compute</button>
+            <span class="pill">Uses π ≈ 3.141592653589793</span>
+          </div>
+          <div class="col-12">
+            <div id="g-circle-out" class="result">Area and circumference will appear here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card third">
+        <h2>Right triangle</h2>
+        <div class="row">
+          <div class="col-6">
+            <label for="g-a">Leg a</label>
+            <input id="g-a" type="number" step="any" placeholder="e.g., 3" />
+          </div>
+          <div class="col-6">
+            <label for="g-b">Leg b</label>
+            <input id="g-b" type="number" step="any" placeholder="e.g., 4" />
+          </div>
+          <div class="col-12 flex">
+            <button id="g-hyp" class="btn primary">Hypotenuse</button>
+          </div>
+          <div class="col-12">
+            <div id="g-hyp-out" class="result">Hypotenuse will appear here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card third">
+        <h2>Rectangle</h2>
+        <div class="row">
+          <div class="col-6">
+            <label for="g-w">Width</label>
+            <input id="g-w" type="number" step="any" placeholder="e.g., 7" />
+          </div>
+          <div class="col-6">
+            <label for="g-h2">Height</label>
+            <input id="g-h2" type="number" step="any" placeholder="e.g., 2.5" />
+          </div>
+          <div class="col-12 flex">
+            <button id="g-rect" class="btn primary">Compute</button>
+          </div>
+          <div class="col-12">
+            <div id="g-rect-out" class="result">Area and perimeter will appear here.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practice -->
+    <section id="practice" class="grid view hidden">
+      <div class="card two-third">
+        <h2>Arithmetic practice</h2>
+        <div class="row">
+          <div class="col-12 flex">
+            <label><input type="checkbox" id="p-add" checked /> Add</label>
+            <label><input type="checkbox" id="p-sub" checked /> Subtract</label>
+            <label><input type="checkbox" id="p-mul" checked /> Multiply</label>
+            <label><input type="checkbox" id="p-div" /> Divide</label>
+            <label><input type="checkbox" id="p-dec" /> Decimals</label>
+          </div>
+          <div class="col-4">
+            <label for="p-diff">Difficulty</label>
+            <select id="p-diff">
+              <option value="easy">Easy (0–10)</option>
+              <option value="med">Medium (0–25)</option>
+              <option value="hard">Hard (0–99)</option>
+            </select>
+          </div>
+          <div class="col-4">
+            <label for="p-count">Questions</label>
+            <input id="p-count" type="number" step="1" value="10" min="1" max="50" />
+          </div>
+          <div class="col-4 flex" style="align-self:end">
+            <button id="p-start" class="btn primary">Start</button>
+            <button id="p-stop" class="btn warn">Stop</button>
+          </div>
+
+          <div class="col-12">
+            <div id="p-stage" class="result">
+              Select operations and click Start to begin.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card third">
+        <h2>Session stats</h2>
+        <div id="p-stats" class="result">
+          No session yet. Accuracy, time, and streak will appear here.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Utilities ----------
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function isFiniteNumber(x) { return typeof x === 'number' && Number.isFinite(x); }
+
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) [a, b] = [b, a % b];
+      return a || 0;
+    }
+
+    function formatNumber(n, max = 10) {
+      if (!isFiniteNumber(n)) return 'NaN';
+      const s = n.toString();
+      if (s.includes('e') || Math.abs(n) > 1e6) return n.toExponential(6);
+      const rounded = Math.round((n + Number.EPSILON) * Math.pow(10, max)) / Math.pow(10, max);
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(Math.min(max, 6)).replace(/\.?0+$/,'');
+    }
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    // ---------- Tabs ----------
+    $$('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const id = btn.dataset.tab;
+        $$('.view').forEach(v => v.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+      });
+    });
+
+    // ---------- Basic Calculator ----------
+    function computeCalc() {
+      const a = parseFloat($('#c-a').value);
+      const b = parseFloat($('#c-b').value);
+      const op = $('#c-op').value;
+      if (!isFinite(a) || !isFinite(b)) {
+        $('#c-out').innerHTML = '<span class="error">Please enter two valid numbers.</span>';
+        return;
+      }
+      let res;
+      switch (op) {
+        case '+': res = a + b; break;
+        case '-': res = a - b; break;
+        case '*': res = a * b; break;
+        case '/':
+          if (b === 0) { $('#c-out').innerHTML = '<span class="error">Division by zero is undefined.</span>'; return; }
+          res = a / b; break;
+        case '^': res = Math.pow(a, b); break;
+        default: res = NaN;
+      }
+      $('#c-out').textContent = `Result: ${formatNumber(res)}`;
+    }
+    $('#c-run').addEventListener('click', computeCalc);
+    ['#c-a', '#c-b'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') computeCalc(); }));
+
+    // Quick tools: factorial and prime check
+    function factorial(n) {
+      if (n < 0 || !Number.isInteger(n)) return NaN;
+      if (n > 170) return Infinity; // beyond this, Number overflows
+      let v = 1; for (let i = 2; i <= n; i++) v *= i; return v;
+    }
+    $('#q-fact').addEventListener('click', () => {
+      const n = parseInt($('#q-n').value, 10);
+      if (!Number.isInteger(n)) { $('#q-out').innerHTML = '<span class="error">Enter an integer.</span>'; return; }
+      const f = factorial(n);
+      if (!isFinite(f)) { $('#q-out').innerHTML = '<span class="error">Result too large for JS Number.</span>'; return; }
+      $('#q-out').textContent = `${n}! = ${formatNumber(f)}`;
+    });
+    $('#q-prime').addEventListener('click', () => {
+      const n = parseInt($('#q-n').value, 10);
+      if (!Number.isInteger(n) || n < 2) { $('#q-out').textContent = `${n} is not prime.`; return; }
+      let prime = true;
+      for (let i = 2; i * i <= n; i++) if (n % i === 0) { prime = false; break; }
+      $('#q-out').textContent = prime ? `${n} is prime.` : `${n} is composite.`;
+    });
+
+    // ---------- Quadratic Solver ----------
+    function solveQuadratic(a, b, c) {
+      if (a === 0) {
+        if (b === 0) return { type: 'degenerate', message: (c === 0 ? 'All real numbers satisfy 0 = 0.' : 'No solution.') };
+        const x = -c / b;
+        return { type: 'linear', roots: [x] };
+      }
+      const D = b*b - 4*a*c;
+      if (D > 0) {
+        const sqrtD = Math.sqrt(D);
+        return { type: 'real', D, roots: [(-b - sqrtD)/(2*a), (-b + sqrtD)/(2*a)] };
+      } else if (D === 0) {
+        const x = -b / (2*a);
+        return { type: 'double', D, roots: [x, x] };
+      } else {
+        const sqrtD = Math.sqrt(-D);
+        const real = -b / (2*a);
+        const imag = sqrtD / (2*a);
+        return { type: 'complex', D, complex: [ {re: real, im: -imag}, {re: real, im: imag} ] };
+      }
+    }
+    $('#q-solve').addEventListener('click', () => {
+      const a = parseFloat($('#q-a').value);
+      const b = parseFloat($('#q-b').value);
+      const c = parseFloat($('#q-c').value);
+      if (![a,b,c].every(x => Number.isFinite(x))) {
+        $('#quad-out').innerHTML = '<span class="error">Please enter valid numbers for a, b, c.</span>';
+        $('#quad-meta').textContent = 'No computation.';
+        return;
+      }
+      const ans = solveQuadratic(a,b,c);
+      if (ans.type === 'degenerate') {
+        $('#quad-out').textContent = ans.message;
+        $('#quad-meta').textContent = 'a = 0 and b = 0.';
+        return;
+      }
+      if (ans.type === 'linear') {
+        $('#quad-out').textContent = `Linear root: x = ${formatNumber(ans.roots[0])}`;
+        $('#quad-meta').textContent = `a = 0. Reduced equation bx + c = 0.`;
+        return;
+      }
+      if (ans.type === 'real' || ans.type === 'double') {
+        const [x1, x2] = ans.roots;
+        $('#quad-out').textContent = `Roots: x₁ = ${formatNumber(x1)}, x₂ = ${formatNumber(x2)}`;
+        $('#quad-meta').textContent = `Discriminant D = ${formatNumber(ans.D)} (${ans.type === 'double' ? 'double root' : 'two real roots'}).`;
+        return;
+      }
+      // complex
+      const [z1, z2] = ans.complex;
+      const fmt = z => `${formatNumber(z.re)} ${z.im >= 0 ? '+' : '−'} ${formatNumber(Math.abs(z.im))}i`;
+      $('#quad-out').textContent = `Complex roots: x₁ = ${fmt(z1)}, x₂ = ${fmt(z2)}`;
+      $('#quad-meta').textContent = `Discriminant D = ${formatNumber(ans.D)} (negative ⇒ complex conjugates).`;
+    });
+
+    // ---------- Fractions ----------
+    $('#f-swap').addEventListener('click', () => {
+      const n = $('#f-n').value; const d = $('#f-d').value;
+      $('#f-n').value = d; $('#f-d').value = n;
+    });
+
+    $('#f-simplify').addEventListener('click', () => {
+      let n = parseInt($('#f-n').value, 10);
+      let d = parseInt($('#f-d').value, 10);
+      if (!Number.isInteger(n) || !Number.isInteger(d)) {
+        $('#f-out').innerHTML = '<span class="error">Enter integer numerator and denominator.</span>';
+        $('#f-mixed').textContent = '';
+        return;
+      }
+      if (d === 0) { $('#f-out').innerHTML = '<span class="error">Denominator cannot be zero.</span>'; $('#f-mixed').textContent=''; return; }
+
+      // normalize sign to numerator
+      const sign = (n*d) < 0 ? -1 : 1;
+      n = Math.abs(n); d = Math.abs(d);
+      const g = gcd(n, d) || 1;
+      const sn = sign * (n / g);
+      const sd = d / g;
+
+      $('#f-out').textContent = `Simplified: ${sn}/${sd}`;
+      // Mixed number
+      const whole = (sn / sd) | 0; // trunc toward zero
+      const rem = Math.abs(sn % sd);
+      if (Math.abs(sn) < sd) {
+        $('#f-mixed').textContent = `Proper: ${sn}/${sd}`;
+      } else if (rem === 0) {
+        $('#f-mixed').textContent = `Whole number: ${whole}`;
+      } else {
+        $('#f-mixed').textContent = `Mixed: ${whole} ${rem}/${sd}`;
+      }
+    });
+
+    // ---------- Geometry ----------
+    $('#g-circle').addEventListener('click', () => {
+      const r = parseFloat($('#g-r').value);
+      if (!isFinite(r) || r < 0) { $('#g-circle-out').innerHTML = '<span class="error">Enter a non-negative radius.</span>'; return; }
+      const area = Math.PI * r * r;
+      const circ = 2 * Math.PI * r;
+      $('#g-circle-out').textContent = `Area = ${formatNumber(area)}; Circumference = ${formatNumber(circ)}`;
+    });
+
+    $('#g-hyp').addEventListener('click', () => {
+      const a = parseFloat($('#g-a').value);
+      const b = parseFloat($('#g-b').value);
+      if (!isFinite(a) || !isFinite(b) || a < 0 || b < 0) {
+        $('#g-hyp-out').innerHTML = '<span class="error">Enter non-negative legs a and b.</span>'; return;
+      }
+      const c = Math.hypot(a, b);
+      $('#g-hyp-out').textContent = `Hypotenuse = ${formatNumber(c)}`;
+    });
+
+    $('#g-rect').addEventListener('click', () => {
+      const w = parseFloat($('#g-w').value);
+      const h = parseFloat($('#g-h2').value);
+      if (!isFinite(w) || !isFinite(h) || w < 0 || h < 0) {
+        $('#g-rect-out').innerHTML = '<span class="error">Enter non-negative width and height.</span>'; return;
+      }
+      const area = w * h;
+      const per = 2 * (w + h);
+      $('#g-rect-out').textContent = `Area = ${formatNumber(area)}; Perimeter = ${formatNumber(per)}`;
+    });
+
+    // ---------- Practice ----------
+    const Practice = {
+      running: false,
+      queue: [],
+      idx: 0,
+      correct: 0,
+      startTime: 0,
+      streak: 0,
+    };
+
+    function randomByDiff(diff) {
+      if (diff === 'easy') return Math.floor(Math.random() * 11);
+      if (diff === 'med')  return Math.floor(Math.random() * 26);
+      return Math.floor(Math.random() * 100);
+    }
+
+    function randomDecimalByDiff(diff) {
+        let max;
+        if (diff === 'easy') max = 10;
+        else if (diff === 'med') max = 25;
+        else max = 99;
+        // Generate a number with one decimal place for variety
+        return parseFloat((Math.random() * max).toFixed(1));
+    }
+
+    function makeProblem(diff, ops, useDecimals) {
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let a, b, ans;
+      const randFn = useDecimals ? () => randomDecimalByDiff(diff) : () => randomByDiff(diff);
+
+      if (op === '/') {
+          // For division, create a problem with a clean answer
+          ans = randFn();
+          b = randFn();
+          while (b === 0) {
+              b = randFn();
+          }
+          a = ans * b;
+          if (useDecimals) {
+              // round 'a' to a reasonable number of decimal places to avoid displaying floating point errors
+              a = parseFloat(a.toFixed(2));
+          }
+      } else {
+          a = randFn();
+          b = randFn();
+          if (op === '-') {
+              // Ensure positive results for subtraction
+              if (b > a) [a, b] = [b, a];
+              ans = a - b;
+          } else if (op === '+') {
+              ans = a + b;
+          } else if (op === '*') {
+              ans = a * b;
+          }
+      }
+      
+      // For all decimal operations, round the final answer to 2 decimal places
+      // to avoid floating point comparison issues later.
+      if (useDecimals) {
+          ans = parseFloat(ans.toFixed(2));
+      }
+
+      return { a, b, op, ans };
+    }
+
+    function renderStats(final=false) {
+      const total = Practice.queue.length ? Practice.queue.length : (Practice.idx || 0);
+      const done = Practice.idx;
+      const acc = done ? Math.round(100 * Practice.correct / done) : 0;
+      const secs = Practice.running ? Math.round((Date.now() - Practice.startTime)/1000) : 0;
+      $('#p-stats').innerHTML = `
+        <div><span class="stat">${Practice.correct}</span> correct out of <span class="stat">${done}</span></div>
+        <div>Accuracy: <span class="stat">${acc}%</span></div>
+        <div>Time: <span class="stat">${secs}s</span> ${final ? '(final)' : ''}</div>
+        <div>Streak: <span class="stat">${Practice.streak}</span></div>
+      `;
+    }
+
+    function renderQuestion() {
+      if (Practice.idx >= Practice.queue.length) {
+        Practice.running = false;
+        $('#p-stage').innerHTML = `<strong>Session complete.</strong> Great work!`;
+        renderStats(true);
+        return;
+      }
+      const q = Practice.queue[Practice.idx];
+      $('#p-stage').innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="font-size:22px; font-weight:800;">${q.a} ${q.op} ${q.b} = </div>
+          <input id="p-answer" type="number" step="any" style="width:120px; padding:10px 12px; background:#0b1220; color:var(--text); border:1px solid #1f2937; border-radius:10px;" />
+          <button id="p-submit" class="btn accent">Submit</button>
+          <span class="pill">Enter ↵</span>
+        </div>
+        <div id="p-feedback" class="muted" style="margin-top:8px;">Type your answer and submit.</div>
+      `;
+      const ansInput = $('#p-answer');
+      ansInput.focus();
+      ansInput.addEventListener('keydown', e => { if (e.key === 'Enter') $('#p-submit').click(); });
+      $('#p-submit').addEventListener('click', () => {
+        const val = parseFloat(ansInput.value);
+        const correct = !isNaN(val) && val === q.ans;
+        if (correct) {
+          Practice.correct += 1;
+          Practice.streak += 1;
+          $('#p-feedback').innerHTML = `<span class="stat">Correct!</span>`;
+        } else {
+          Practice.streak = 0;
+          $('#p-feedback').innerHTML = `<span class="error">Incorrect.</span> Answer: ${q.ans}`;
+        }
+        Practice.idx += 1;
+        renderStats();
+        setTimeout(renderQuestion, 500);
+      });
+    }
+
+    $('#p-start').addEventListener('click', () => {
+      const ops = [];
+      if ($('#p-add').checked) ops.push('+');
+      if ($('#p-sub').checked) ops.push('-');
+      if ($('#p-mul').checked) ops.push('*');
+      if ($('#p-div').checked) ops.push('/');
+      const useDecimals = $('#p-dec').checked;
+      if (ops.length === 0) {
+        $('#p-stage').innerHTML = '<span class="error">Select at least one operation.</span>'; return;
+      }
+      const count = clamp(parseInt($('#p-count').value, 10) || 10, 1, 100);
+      const diff = $('#p-diff').value;
+      Practice.queue = Array.from({length: count}, () => makeProblem(diff, ops, useDecimals));
+      Practice.idx = 0; Practice.correct = 0; Practice.streak = 0;
+      Practice.running = true; Practice.startTime = Date.now();
+      renderStats();
+      renderQuestion();
+    });
+
+    $('#p-stop').addEventListener('click', () => {
+      Practice.running = false;
+      $('#p-stage').innerHTML = 'Stopped. You can start a new session.';
+      renderStats(true);
+    });
+  </script>
+</body>
+</html>
+
